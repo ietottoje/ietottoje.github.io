@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>drivetraincalc</title>
+    <style>
+        :root {
+            --bg: #1E1F21;
+            --panel: #1E1F21;
+            --anim: #17181A;
+            --fg: #C5C8C6;
+            --hint: #63666E;
+            --accent: #969896;
+            --track: #282A2E;
+        }
+
+        body {
+            font: 15px/1.5 ui-monospace, monospace;
+            background-color: var(--bg);
+            color: var(--fg);
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            box-sizing: border-box;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: var(--panel);
+            padding: 16px;
+            width: 100%;
+            max-width: 354px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .top-row {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            margin-bottom: 14px;
+        }
+
+        .back {
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            color: var(--hint);
+            text-decoration: none;
+            padding: 0;
+            line-height: 1;
+            font: inherit;
+            font-size: 12px;
+            width: 3ch;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back:hover {
+            color: var(--fg);
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            color: var(--hint);
+            opacity: 0.5;
+            pointer-events: none;
+            padding: 0;
+            line-height: 1;
+            font: inherit;
+            font-size: 12px;
+            width: 3ch;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reset-btn.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .reset-btn:hover {
+            color: var(--fg);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        .label-row span:last-child {
+            color: var(--fg);
+            font-family: inherit;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            height: 24px;
+            touch-action: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 1.5px;
+            background: var(--track);
+            border: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 1.5px;
+            background: var(--fg);
+            margin-top: -8.25px;
+            box-shadow: none;
+        }
+
+        input[type="range"]::-moz-range-track {
+            width: 100%;
+            height: 1.5px;
+            background: var(--track);
+            border: none;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            height: 18px;
+            width: 1.5px;
+            background: var(--fg);
+            border: none;
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        .animations-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5px;
+            padding: 10px 0;
+        }
+
+        .animation-container {
+            position: relative;
+            height: 160px;
+            width: 160px;
+            background-color: var(--anim);
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .crank-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 10%;
+            height: 10%;
+            background: var(--fg);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        .crank-arm {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width : 50%;
+            height: 10%;
+            background-color: var(--fg);
+            border-radius: 0 20px 20px 0;
+            transform-origin: left center;
+            transform: translate(-50%, -50%);
+        }
+
+        .bar-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .bar {
+            width: 24px;
+            background-color: var(--fg);
+            border-bottom-left-radius: 6px;
+            border-bottom-right-radius: 6px;
+            position: absolute;
+        }
+
+        .bar-top {
+            top: 0;
+            left: 32px;
+        }
+
+        .bar-right {
+            top: 0;
+            right: 32px;
+        }
+
+        .wheel-selector {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .wheel-option {
+            padding: 0;
+            background: none;
+            border: none;
+            color: var(--accent);
+            opacity: 0.5;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .wheel-option:hover {
+            color: var(--fg);
+        }
+
+        .wheel-option.active {
+            opacity: 1;
+            color: var(--fg);
+        }
+
+        .anim-label {
+            text-align: center;
+            font-size: 12px;
+            color: var(--accent);
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="top-row">
+        <a class="back" href="index.html" aria-label="back to index">&lt;</a>
+        <button class="reset-btn" id="reset-btn" aria-label="reset">×</button>
+    </div>
+
+    <div class="input-group">
+        <div class="label-row">
+            <span>front</span>
+            <span id="val-front">53</span>
+        </div>
+        <input type="range" id="front" min="28" max="60" value="53">
+    </div>
+
+    <div class="input-group">
+        <div class="label-row">
+            <span>rear</span>
+            <span id="val-rear">17</span>
+        </div>
+        <input type="range" id="rear" min="10" max="42" value="17">
+    </div>
+
+    <div class="input-group">
+        <div class="label-row">
+            <span>rpm</span>
+            <span id="val-rpm">90</span>
+        </div>
+        <input type="range" id="rpm" min="20" max="200" value="90">
+    </div>
+
+    <div class="input-group">
+        <div class="label-row">
+            <span>crank</span>
+            <span id="val-arm">165</span>
+        </div>
+        <input type="range" id="arm" min="150" max="200" value="165" step="2.5">
+    </div>
+
+    <div class="input-group">
+        <div class="label-row">
+            <span>tire</span>
+            <span id="val-width">28</span>
+        </div>
+        <input type="range" id="width" min="20" max="50" value="25">
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+            <div class="label-row">
+                <span>wheel</span>
+                <div class="wheel-selector">
+                    <button class="wheel-option" data-size="650c">650c</button>
+                    <button class="wheel-option active" data-size="700c">700c</button>
+                </div>
+            </div>
+            <div class="label-row">
+                <span>circumference</span>
+                <span id="val-wheel">2130</span>
+            </div>
+            <div class="label-row">
+                <span>ratio</span>
+                <span id="res-ratio">0.00</span>
+            </div>
+            <div class="label-row">
+                <span>speed kph</span>
+                <span id="res-speed">0.00</span>
+            </div>
+            <div class="label-row">
+                <span>pedal velocity kph</span>
+                <span id="res-pedal">0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="animations-wrapper" id="anim-wrapper">
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <div class="animation-container" id="anim-bars">
+                <div class="bar-container">
+                    <div class="bar bar-top" id="bar-top"></div>
+                    <div class="bar bar-right" id="bar-right"></div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center;">
+            <div class="animation-container" id="anim-rot">
+                <div class="crank-center"></div>
+                <div class="crank-arm" id="anim-arm"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const inputs = {
+        front: document.getElementById('front'),
+        rear: document.getElementById('rear'),
+        rpm: document.getElementById('rpm'),
+        arm: document.getElementById('arm'),
+        width: document.getElementById('width')
+    };
+
+    const displays = {
+        front: document.getElementById('val-front'),
+        rear: document.getElementById('val-rear'),
+        rpm: document.getElementById('val-rpm'),
+        arm: document.getElementById('val-arm'),
+        width: document.getElementById('val-width'),
+        wheel: document.getElementById('val-wheel'),
+        speed: document.getElementById('res-speed'),
+        pedal: document.getElementById('res-pedal'),
+        ratio: document.getElementById('res-ratio')
+    };
+
+    const animArm = document.getElementById('anim-arm');
+    const barTop = document.getElementById('bar-top');
+    const barRight = document.getElementById('bar-right');
+    const animWrapper = document.getElementById('anim-wrapper');
+    const resetBtn = document.getElementById('reset-btn');
+    const wheelButtons = document.querySelectorAll('.wheel-option');
+
+    let selectedWheelSize = '700c';
+    const defaultValues = { front: 53, rear: 17, rpm: 90, arm: 165, width: 25, wheelSize: '700c' };
+    let lastTime = performance.now();
+    let currentAngle = 0;
+    let currentAngularSpeed = 0;
+    let isPaused = false;
+    let lastArmVal = 165;
+
+    function getWheelCircumference() {
+        const beadDiameter = selectedWheelSize === '650c' ? 584 : 622;
+        const tireWidth = parseInt(inputs.width.value);
+        return Math.round((beadDiameter + (tireWidth * 2)) * Math.PI);
+    }
+
+    function checkResetState() {
+        const isDefault =
+            parseInt(inputs.front.value) === defaultValues.front &&
+            parseInt(inputs.rear.value) === defaultValues.rear &&
+            parseInt(inputs.rpm.value) === defaultValues.rpm &&
+            parseFloat(inputs.arm.value) === defaultValues.arm &&
+            parseInt(inputs.width.value) === defaultValues.width &&
+            selectedWheelSize === defaultValues.wheelSize;
+        resetBtn.classList.toggle('active', !isDefault);
+    }
+
+    function calculate() {
+        const front = parseInt(inputs.front.value);
+        const rear = parseInt(inputs.rear.value);
+        const rpm = parseInt(inputs.rpm.value);
+        const arm = parseFloat(inputs.arm.value);
+        const width = parseInt(inputs.width.value);
+
+        displays.front.textContent = front;
+        displays.rear.textContent = rear;
+        displays.rpm.textContent = rpm;
+        displays.arm.textContent = arm;
+        displays.width.textContent = width;
+
+        const wheel = getWheelCircumference();
+        displays.wheel.textContent = wheel;
+
+        const gearRatio = front / rear;
+        const speedKph = (rpm * gearRatio * wheel * 60) / 1000000;
+        currentAngularSpeed = (rpm * 2 * Math.PI) / 60;
+        const pedalSpeedKph = (currentAngularSpeed * arm / 1000) * 3.6;
+
+        displays.speed.textContent = speedKph.toFixed(2);
+        displays.pedal.textContent = pedalSpeedKph.toFixed(2);
+        displays.ratio.textContent = gearRatio.toFixed(2);
+        checkResetState();
+    }
+
+    function animate(time) {
+        const currentArmVal = parseFloat(inputs.arm.value);
+        if (!isPaused) {
+            const deltaTime = (time - lastTime) / 1000;
+            lastTime = time;
+            currentAngle += currentAngularSpeed * deltaTime;
+        } else {
+            lastTime = time;
+            if (currentArmVal === lastArmVal) return requestAnimationFrame(animate);
+            lastArmVal = currentArmVal;
+        }
+
+        // Rotation Logic
+        const deg = currentAngle * (180 / Math.PI);
+
+        const armWidthPercent = (currentArmVal / 200) * 50;
+
+        animArm.style.width = armWidthPercent + '%';
+        animArm.style.transform = `translate(0, -50%) rotate(${deg}deg)`;
+
+        // Bar Logic
+        const hFactor = (Math.sin(currentAngle) + 1) / 2;
+        const frameCenter = 80;
+        const armPx = (currentArmVal / 200) * 75;
+        const minH = Math.max(4, frameCenter - armPx);
+        const maxH = Math.min(156, frameCenter + armPx);
+        const hRight = minH + (maxH - minH) * hFactor;
+        barRight.style.height = hRight + 'px';
+        barRight.style.opacity = 0.6 + (hFactor * 0.4);
+        barTop.style.height = (maxH + minH - hRight) + 'px';
+        barTop.style.opacity = 0.6 + ((1 - hFactor) * 0.4);
+
+        requestAnimationFrame(animate);
+    }
+
+    function updateWheelSelector() {
+        wheelButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.size === selectedWheelSize));
+    }
+
+    function resetSliders() {
+        inputs.front.value = defaultValues.front;
+        inputs.rear.value = defaultValues.rear;
+        inputs.rpm.value = defaultValues.rpm;
+        inputs.arm.value = defaultValues.arm;
+        inputs.width.value = defaultValues.width;
+        selectedWheelSize = defaultValues.wheelSize;
+        updateWheelSelector();
+        calculate();
+    }
+
+    wheelButtons.forEach(btn => btn.addEventListener('click', () => {
+        selectedWheelSize = btn.dataset.size;
+        updateWheelSelector();
+        calculate();
+    }));
+
+    animWrapper.addEventListener('click', () => {
+        isPaused = !isPaused;
+        if (!isPaused) lastTime = performance.now();
+    });
+
+    Object.values(inputs).forEach(input => input.addEventListener('input', calculate));
+    resetBtn.addEventListener('click', resetSliders);
+
+    calculate();
+    requestAnimationFrame(animate);
+</script>
+</body>
+</html>

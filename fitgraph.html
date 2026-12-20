@@ -13,9 +13,9 @@
 html,body{height:100%;min-height:100vh;min-height:100svh;margin:0;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:var(--fs)/1.5 ui-monospace,monospace;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 header{display:flex;align-items:center;gap:6px;padding:16px 16px 16px}
-#title{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+#title{display:flex;align-items:baseline;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
 #title::-webkit-scrollbar{display:none}
-#title>*{flex:0 0 auto}
+#title .title-inner{display:flex;align-items:baseline;gap:6px;margin:0 auto;white-space:nowrap;flex:0 0 auto}
 #name{font-size:0.87em;color:var(--fg);white-space:nowrap;cursor:pointer}
 #time{font-size:0.8em;color:var(--hint);white-space:nowrap}
 #clear{background:transparent;border:0;color:var(--hint);font:inherit;cursor:pointer;padding:0;width:3ch;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:0.8em}
@@ -8697,7 +8697,7 @@ exports.write = function (buffer, value, offset, isLE, mLen, nBytes) {
 
 
 </script>
-<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><div id="title"><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div><div id="fzRow"><span class="az az-sm" aria-hidden="true">A</span><input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size"><span class="az az-lg" aria-hidden="true">A</span></div></header>
+<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><div id="title"><div class="title-inner"><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div></div><div id="fzRow"><span class="az az-sm" aria-hidden="true">A</span><input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size"><span class="az az-lg" aria-hidden="true">A</span></div></header>
 <div id="err"></div>
 <input id="file" type="file" accept=".fit" hidden>
 <div id="panel">

@@ -49,7 +49,7 @@
             background: var(--panel);
             padding: 16px;
             width: 100%;
-            max-width: 374px;
+            max-width: 368px;
             min-height: 100vh;
             min-height: 100svh;
             display: flex;
@@ -80,6 +80,7 @@
 
         .mid-scroll .wheel-selector {
             width: max-content;
+            margin: 0 auto;
         }
 
         .fz-row {
@@ -163,7 +164,7 @@
         }
 
         .input-group .label-row > span:first-child {
-            flex: 0 0 6ch;
+            flex: 0 0 5ch;
         }
 
         .label-row input[type="range"] {
@@ -172,7 +173,7 @@
         }
 
         .input-group .label-row > span:last-child {
-            flex: 0 0 3ch;
+            flex: 0 0 5ch;
             text-align: right;
         }
 
@@ -203,7 +204,16 @@
             border: none;
         }
 
-        input[type="range"]::-webkit-slider-thumb {
+        input[type="range"]:not(#fz)::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            background: linear-gradient(var(--fg), var(--fg)) center / 1.5px 18px no-repeat;
+            margin-top: -11.25px;
+            box-shadow: none;
+        }
+
+        #fz::-webkit-slider-thumb {
             -webkit-appearance: none;
             height: 18px;
             width: 18px;
@@ -233,7 +243,16 @@
             border: none;
         }
 
-        input[type="range"]::-moz-range-thumb {
+        input[type="range"]:not(#fz)::-moz-range-thumb {
+            height: 24px;
+            width: 24px;
+            background: linear-gradient(var(--fg), var(--fg)) center / 1.5px 18px no-repeat;
+            border: none;
+            cursor: pointer;
+            box-shadow: none;
+        }
+
+        #fz::-moz-range-thumb {
             height: 18px;
             width: 18px;
             background: linear-gradient(var(--fg), var(--fg)) center / 1.5px 100% no-repeat;

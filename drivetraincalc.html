@@ -6,6 +6,7 @@
     <title>drivetraincalc</title>
     <style>
         :root {
+            --fs: 20px;
             --bg: #1E1F21;
             --panel: #1E1F21;
             --anim: #17181A;
@@ -15,8 +16,14 @@
             --track: #282A2E;
         }
 
+        html, body {
+            height: 100%;
+            margin: 0;
+            overscroll-behavior: none;
+        }
+
         body {
-            font: 15px/1.5 ui-monospace, monospace;
+            font: var(--fs)/1.5 ui-monospace, monospace;
             background-color: var(--bg);
             color: var(--fg);
             display: flex;
@@ -29,6 +36,8 @@
             user-select: none;
             -webkit-touch-callout: none;
             box-sizing: border-box;
+            overflow-y: auto;
+            overflow-x: hidden;
         }
 
         * {
@@ -62,7 +71,7 @@
             padding: 0;
             line-height: 1;
             font: inherit;
-            font-size: 12px;
+            font-size: 0.8em;
             width: 3ch;
             display: inline-flex;
             align-items: center;
@@ -83,7 +92,7 @@
             padding: 0;
             line-height: 1;
             font: inherit;
-            font-size: 12px;
+            font-size: 0.8em;
             width: 3ch;
             display: inline-flex;
             align-items: center;
@@ -108,7 +117,7 @@
         .label-row {
             display: flex;
             justify-content: space-between;
-            font-size: 12px;
+            font-size: 0.8em;
             color: var(--accent);
         }
 
@@ -246,7 +255,7 @@
             opacity: 0.5;
             cursor: pointer;
             font-family: inherit;
-            font-size: 12px;
+            font-size: 0.8em;
         }
 
         .wheel-option:hover {
@@ -260,7 +269,7 @@
 
         .anim-label {
             text-align: center;
-            font-size: 12px;
+            font-size: 0.8em;
             color: var(--accent);
             margin-top: 8px;
         }
@@ -272,6 +281,7 @@
     <div class="top-row">
         <a class="back" href="index.html" aria-label="back to index">&lt;</a>
         <button class="reset-btn" id="reset-btn" aria-label="reset">×</button>
+        <input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size" style="width:60px;margin-left:auto">
     </div>
 
     <div class="input-group">
@@ -435,6 +445,7 @@
         displays.pedal.textContent = pedalSpeedKph.toFixed(2);
         displays.ratio.textContent = gearRatio.toFixed(2);
         checkResetState();
+        saveSettings();
     }
 
     function animate(time) {
@@ -499,10 +510,47 @@
     });
 
     Object.values(inputs).forEach(input => input.addEventListener('input', calculate));
+const fzEl = document.getElementById('fz');
+fzEl.addEventListener('input', function () { document.body.style.setProperty('--fs', fzEl.value + 'px'); saveSettings(); });
     resetBtn.addEventListener('click', resetSliders);
 
+    const SETTINGS_KEY = 'drivetraincalc-settings';
+    function saveSettings() {
+        try {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+                front: inputs.front.value, rear: inputs.rear.value, rpm: inputs.rpm.value,
+                arm: inputs.arm.value, width: inputs.width.value, wheel: selectedWheelSize, fz: fzEl.value
+            }));
+        } catch (e) {}
+    }
+    function loadSettings() {
+        try {
+            const raw = localStorage.getItem(SETTINGS_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+    }
+
+    function applySavedSettings() {
+        const saved = loadSettings();
+        if (!saved) return;
+        Object.keys(inputs).forEach(k => {
+            if (saved[k] !== undefined && isFinite(parseFloat(saved[k]))) inputs[k].value = saved[k];
+        });
+        if (saved.wheel === '650c' || saved.wheel === '700c') selectedWheelSize = saved.wheel;
+        if (saved.fz === '15' || saved.fz === '20' || saved.fz === '25') {
+            fzEl.value = saved.fz;
+            document.body.style.setProperty('--fs', saved.fz + 'px');
+        }
+        updateWheelSelector();
+    }
+
+    applySavedSettings();
     calculate();
     requestAnimationFrame(animate);
+</script>
+<script>
+document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 </script>
 </body>
 </html>

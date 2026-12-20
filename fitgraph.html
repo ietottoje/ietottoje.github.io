@@ -6,36 +6,42 @@
 <title>fitgraph</title>
 <style>
 :root{
+--fs:20px;
 --bg:#1E1F21;--fg:#C5C8C6;--accent:#969896;--hint:#63666E;--red:#C66;--panel:#17181A;--yellow:#F0C674;--blue:#81A2BE;
 }
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:15px/1.5 ui-monospace,monospace}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:var(--fs)/1.5 ui-monospace,monospace;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 header{display:flex;align-items:baseline;gap:6px;padding:16px 16px 16px}
 #title{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
-#name{font-size:13px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
-#time{font-size:12px;color:var(--hint);white-space:nowrap}
-#clear{background:transparent;border:0;color:var(--hint);font:inherit;cursor:pointer;padding:0;width:3ch;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:12px}
+#name{font-size:0.87em;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#time{font-size:0.8em;color:var(--hint);white-space:nowrap}
+#clear{background:transparent;border:0;color:var(--hint);font:inherit;cursor:pointer;padding:0;width:3ch;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:0.8em}
 #clear:hover{color:var(--fg)}
-#back{background:transparent;border:0;color:var(--hint);font:inherit;cursor:pointer;text-decoration:none;padding:0;width:3ch;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:12px}
+#back{background:transparent;border:0;color:var(--hint);font:inherit;cursor:pointer;text-decoration:none;padding:0;width:3ch;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:0.8em}
 #back:hover{color:var(--fg)}
-#err{color:var(--red);font-size:12px;padding:8px 16px}
+#err{color:var(--red);font-size:0.8em;padding:8px 16px}
 #err:empty{padding:0}
 body.empty .legend,body.empty #title{opacity:.35;pointer-events:none}
 body.is-dragover #chartWrap{outline:2px dashed var(--accent);outline-offset:4px}
 #chartWrap{position:relative}
 #emptyState{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--hint);cursor:pointer;border:1px dashed #1C1D1F;border-radius:6px;z-index:2}
-#emptyState p{margin:0;font-size:14px}
-#emptyState .hint{font-size:12px}
+#emptyState p{margin:0;font-size:0.93em}
+#emptyState .hint{font-size:0.8em}
 #panel{display:flex;flex:1;min-height:0;flex-direction:column;padding:0 16px 16px}
-.legend{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);padding-bottom:12px}
+.legend{display:flex;align-items:center;gap:6px;font-size:0.8em;color:var(--accent);padding-bottom:12px}
 .legend .item{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .legend .item:hover{color:var(--fg)}
 .legend .item.hidden{opacity:.35}
-.sretch{background:transparent;border:0;color:var(--hint);font:inherit;font-size:12px;cursor:pointer;padding:0}
+.sretch{background:transparent;border:0;color:var(--hint);font:inherit;font-size:0.8em;cursor:pointer;padding:0}
 .sretch:hover{color:var(--fg)}
 #leftNums,#rightNums{color:var(--fg)}
 .sretch.hidden{opacity:.35}
+#fz{-webkit-appearance:none;appearance:none;background:transparent;border:0;cursor:pointer;height:24px;width:72px;margin-left:auto;align-self:center;touch-action:none}
+#fz::-webkit-slider-runnable-track{width:100%;height:1.5px;background:var(--hint);border:none}
+#fz::-webkit-slider-thumb{-webkit-appearance:none;height:18px;width:18px;background:linear-gradient(var(--fg),var(--fg)) center/1.5px 100% no-repeat;margin-top:-8.25px;box-shadow:none}
+#fz::-moz-range-track{width:100%;height:1.5px;background:var(--hint);border:none}
+#fz::-moz-range-thumb{height:18px;width:18px;background:linear-gradient(var(--fg),var(--fg)) center/1.5px 100% no-repeat;border:none}
 .sretch.active{color:var(--fg)}
 #chartWrap{flex:1;min-height:0;display:flex;min-width:0;overflow:hidden}
 #chartLeft,#chartRight{flex:0 0 auto;height:100%}
@@ -46,7 +52,7 @@ body.is-dragover #chartWrap{outline:2px dashed var(--accent);outline-offset:4px}
 #plotScroll svg{cursor:grab}
 #plotScroll svg.grabbing{cursor:grabbing}
 #plotScroll svg{display:block;height:100%;width:100%;touch-action:none}
-.label{font-size:10px;fill:var(--hint);font-family:ui-monospace,monospace}
+.label{font-size:0.67em;fill:var(--hint);font-family:ui-monospace,monospace}
 .label.kph{fill:var(--fg)}
 .label.cad{fill:var(--yellow)}
 .label.power{fill:var(--blue)}
@@ -8685,7 +8691,7 @@ exports.write = function (buffer, value, offset, isLE, mLen, nBytes) {
 
 
 </script>
-<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><div id="title"><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div></header>
+<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><div id="title"><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div><input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size"></header>
 <div id="err"></div>
 <input id="file" type="file" accept=".fit" hidden>
 <div id="panel">
@@ -8732,6 +8738,9 @@ function copyName() {
   document.body.removeChild(ta);
 }
 nameEl.addEventListener('click', copyName);
+var fzEl = document.getElementById('fz');
+function applyFz(v) { fzEl.value = String(v); document.body.style.setProperty('--fs', v + 'px'); }
+fzEl.addEventListener('input', function () { document.body.style.setProperty('--fs', fzEl.value + 'px'); saveControls(); });
 var errEl = document.getElementById('err');
 var chartEl = document.getElementById('chart');
 var chartLeftEl = document.getElementById('chartLeft');
@@ -9027,10 +9036,13 @@ function parseBuffer(name, ab) {
 var LAST_KEY = 'fitgraph-last';
 var CONTROLS_KEY = 'fitgraph-controls';
 
+var initPrefs = loadControls();
+if (initPrefs && initPrefs.fs) applyFz(initPrefs.fs);
+
 function saveControls() {
   try {
     localStorage.setItem(CONTROLS_KEY, JSON.stringify({
-      visible: visible, stretched: !!currentBounds, left: showLeft, right: showRight
+      visible: visible, stretched: !!currentBounds, left: showLeft, right: showRight, fs: fzEl.value
     }));
   } catch (e) {}
 }

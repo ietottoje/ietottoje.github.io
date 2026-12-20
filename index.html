@@ -22,6 +22,7 @@
         html, body {
             height: 100%;
             margin: 0;
+            overscroll-behavior: none;
         }
 
         body {
@@ -31,6 +32,9 @@
             display: flex;
             justify-content: center;
             min-height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            touch-action: pan-y;
         }
 
         .wrap {
@@ -50,11 +54,12 @@
             gap: 2px;
             padding: 10px 12px;
             color: var(--accent);
+            font-size: 20px;
         }
 
         a small {
             color: var(--hint);
-            font-size: 12px;
+            font-size: 15px;
         }
 
         a:hover, a:focus-visible {

@@ -15,7 +15,7 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);fon
 header{display:flex;align-items:center;gap:6px;padding:16px 16px 16px}
 #title{display:flex;align-items:baseline;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
 #title::-webkit-scrollbar{display:none}
-#title .title-inner{display:flex;align-items:baseline;gap:6px;margin:0 auto;white-space:nowrap;flex:0 0 auto}
+#title .title-inner{display:flex;align-items:baseline;gap:6px;white-space:nowrap;flex:0 0 auto}
 #name{font-size:0.87em;color:var(--fg);white-space:nowrap;cursor:pointer}
 #time{font-size:0.8em;color:var(--hint);white-space:nowrap}
 #clear{background:transparent;border:0;color:var(--hint);font:inherit;cursor:pointer;padding:0;width:3ch;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:0.8em}
@@ -8728,11 +8728,9 @@ var nameEl = document.getElementById('name');
 var timeEl = document.getElementById('time');
 var clearEl = document.getElementById('clear');
 var titleEl = document.getElementById('title');
-function snapTitle() { titleEl.scrollLeft = titleEl.scrollWidth; }
 titleEl.addEventListener('wheel', function (e) {
   if (e.deltaY) { e.preventDefault(); titleEl.scrollLeft += e.deltaY; }
 }, { passive: false });
-window.addEventListener('resize', snapTitle);
 function copyName() {
   if (!nameEl.textContent) return;
   var text = nameEl.textContent;
@@ -8986,7 +8984,6 @@ function showEmptyState() {
   nameEl.textContent = '--.FIT';
   timeEl.textContent = '--/--/-- --:--';
   renderEmpty();
-  snapTitle();
 }
 
 function loadFile(file) {
@@ -9024,7 +9021,6 @@ function parseBuffer(name, ab) {
     document.body.classList.remove('empty');
     emptyStateEl.style.display = 'none';
     nameEl.textContent = name;
-    snapTitle();
     currentBounds = null;
     zoomLevel = 1;
     chartEl.style.width = '';
@@ -9177,7 +9173,6 @@ if (window.ResizeObserver) {
 
 showEmptyState();
 restoreLast();
-snapTitle();
 
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function fmtDateTime(d) {

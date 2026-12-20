@@ -80,7 +80,6 @@
 
         .mid-scroll .wheel-selector {
             width: max-content;
-            margin: 0 auto;
         }
 
         .fz-row {
@@ -487,11 +486,9 @@
     const animWrapper = document.getElementById('anim-wrapper');
     const resetBtn = document.getElementById('reset-btn');
     const midScroll = document.querySelector('.mid-scroll');
-    function snapMid() { midScroll.scrollLeft = midScroll.scrollWidth; }
     midScroll.addEventListener('wheel', function (e) {
         if (e.deltaY) { e.preventDefault(); midScroll.scrollLeft += e.deltaY; }
     }, { passive: false });
-    window.addEventListener('resize', snapMid);
     const wheelButtons = document.querySelectorAll('.wheel-option');
 
     let selectedWheelSize = '700c';
@@ -647,7 +644,6 @@ fzEl.addEventListener('input', function () { document.body.style.setProperty('--
 
     applySavedSettings();
     calculate();
-    snapMid();
     requestAnimationFrame(animate);
 </script>
 <script>

@@ -19,22 +19,21 @@
             -webkit-touch-callout: none;
         }
 
-        html {
+        html, body {
+            height: 100%;
             margin: 0;
-            overflow: hidden;
+            overscroll-behavior: none;
         }
 
         body {
             font: 15px/1.5 ui-monospace, monospace;
             background: var(--bg);
             color: var(--fg);
-            position: fixed;
-            inset: 0;
             display: flex;
             justify-content: center;
+            min-height: 100dvh;
             overflow-y: auto;
             overflow-x: hidden;
-            overscroll-behavior: none;
             touch-action: pan-y;
         }
 

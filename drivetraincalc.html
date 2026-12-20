@@ -49,7 +49,7 @@
             background: var(--panel);
             padding: 16px;
             width: 100%;
-            max-width: 354px;
+            max-width: 374px;
             min-height: 100vh;
             min-height: 100svh;
             display: flex;
@@ -242,8 +242,8 @@
 
         .animation-container {
             position: relative;
-            height: 160px;
-            width: 160px;
+            height: 170px;
+            width: 170px;
             background-color: var(--anim);
             overflow: hidden;
             cursor: pointer;
@@ -283,7 +283,7 @@
         }
 
         .bar {
-            width: 24px;
+            width: 25px;
             background-color: var(--fg);
             border-bottom-left-radius: 6px;
             border-bottom-right-radius: 6px;
@@ -292,12 +292,12 @@
 
         .bar-top {
             top: 0;
-            left: 32px;
+            left: 34px;
         }
 
         .bar-right {
             top: 0;
-            right: 32px;
+            right: 34px;
         }
 
         .wheel-selector {
@@ -536,10 +536,10 @@
 
         // Bar Logic
         const hFactor = (Math.sin(currentAngle) + 1) / 2;
-        const frameCenter = 80;
-        const armPx = (currentArmVal / 200) * 75;
+        const frameCenter = 85;
+        const armPx = (currentArmVal / 200) * 80;
         const minH = Math.max(4, frameCenter - armPx);
-        const maxH = Math.min(156, frameCenter + armPx);
+        const maxH = Math.min(166, frameCenter + armPx);
         const hRight = minH + (maxH - minH) * hFactor;
         barRight.style.height = hRight + 'px';
         barRight.style.opacity = 0.6 + (hFactor * 0.4);

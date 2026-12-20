@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:var(--fs)/1.5 ui-monospace,monospace;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
-header{display:flex;align-items:baseline;gap:6px;padding:16px 16px 16px}
+header{display:flex;align-items:center;gap:6px;padding:16px 16px 16px}
 #title{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
 #name{font-size:0.87em;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 #time{font-size:0.8em;color:var(--hint);white-space:nowrap}
@@ -37,7 +37,11 @@ body.is-dragover #chartWrap{outline:2px dashed var(--accent);outline-offset:4px}
 .sretch:hover{color:var(--fg)}
 #leftNums,#rightNums{color:var(--fg)}
 .sretch.hidden{opacity:.35}
-#fz{-webkit-appearance:none;appearance:none;background:transparent;border:0;cursor:pointer;height:24px;width:72px;margin-left:auto;align-self:center;touch-action:none}
+#fzRow{display:flex;align-items:center;gap:4px;margin-left:auto;color:var(--hint)}
+#fzRow .az{font-family:inherit;cursor:default;user-select:none;line-height:24px}
+#fzRow .az-sm{font-size:10px}
+#fzRow .az-lg{font-size:15px}
+#fz{-webkit-appearance:none;appearance:none;background:transparent;border:0;cursor:pointer;height:24px;width:72px;touch-action:none}
 #fz::-webkit-slider-runnable-track{width:100%;height:1.5px;background:var(--hint);border:none}
 #fz::-webkit-slider-thumb{-webkit-appearance:none;height:18px;width:18px;background:linear-gradient(var(--fg),var(--fg)) center/1.5px 100% no-repeat;margin-top:-8.25px;box-shadow:none}
 #fz::-moz-range-track{width:100%;height:1.5px;background:var(--hint);border:none}
@@ -8691,7 +8695,7 @@ exports.write = function (buffer, value, offset, isLE, mLen, nBytes) {
 
 
 </script>
-<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><div id="title"><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div><input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size"></header>
+<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><div id="title"><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div><div id="fzRow"><span class="az az-sm" aria-hidden="true">A</span><input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size"><span class="az az-lg" aria-hidden="true">A</span></div></header>
 <div id="err"></div>
 <input id="file" type="file" accept=".fit" hidden>
 <div id="panel">

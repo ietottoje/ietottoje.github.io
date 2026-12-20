@@ -13,8 +13,10 @@
 html,body{height:100%;min-height:100vh;min-height:100svh;margin:0;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:var(--fs)/1.5 ui-monospace,monospace;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 header{display:flex;align-items:center;gap:6px;padding:16px 16px 16px}
-#title{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
-#name{font-size:0.87em;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+#title{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+#title::-webkit-scrollbar{display:none}
+#title>*{flex:0 0 auto}
+#name{font-size:0.87em;color:var(--fg);white-space:nowrap;cursor:pointer}
 #time{font-size:0.8em;color:var(--hint);white-space:nowrap}
 #clear{background:transparent;border:0;color:var(--hint);font:inherit;cursor:pointer;padding:0;width:3ch;display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:0.8em}
 #clear:hover{color:var(--fg)}
@@ -41,7 +43,7 @@ body.is-dragover #chartWrap{outline:2px dashed var(--accent);outline-offset:4px}
 #fzRow .az{font-family:inherit;cursor:default;user-select:none;line-height:24px}
 #fzRow .az-sm{font-size:10px}
 #fzRow .az-lg{font-size:15px}
-#fz{-webkit-appearance:none;appearance:none;background:transparent;border:0;cursor:pointer;height:24px;width:72px;touch-action:none}
+#fz{-webkit-appearance:none;appearance:none;background:transparent;border:0;cursor:pointer;height:24px;width:48px;touch-action:none}
 #fz::-webkit-slider-runnable-track{width:100%;height:1.5px;background:var(--hint);border:none}
 #fz::-webkit-slider-thumb{-webkit-appearance:none;height:18px;width:18px;background:linear-gradient(var(--fg),var(--fg)) center/1.5px 100% no-repeat;margin-top:-8.25px;box-shadow:none}
 #fz::-moz-range-track{width:100%;height:1.5px;background:var(--hint);border:none}
@@ -8695,7 +8697,7 @@ exports.write = function (buffer, value, offset, isLE, mLen, nBytes) {
 
 
 </script>
-<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><div id="title"><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div><div id="fzRow"><span class="az az-sm" aria-hidden="true">A</span><input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size"><span class="az az-lg" aria-hidden="true">A</span></div></header>
+<header><a id="back" href="index.html" aria-label="back to index">&lt;</a><button id="clear" type="button" aria-label="clear loaded file" title="clear loaded file">×</button><div id="title"><span id="name">--.FIT</span><span id="time">--/--/-- --:--</span></div><div id="fzRow"><span class="az az-sm" aria-hidden="true">A</span><input id="fz" type="range" min="15" max="25" step="5" value="20" aria-label="font size"><span class="az az-lg" aria-hidden="true">A</span></div></header>
 <div id="err"></div>
 <input id="file" type="file" accept=".fit" hidden>
 <div id="panel">
@@ -8725,6 +8727,12 @@ var fileEl = document.getElementById('file');
 var nameEl = document.getElementById('name');
 var timeEl = document.getElementById('time');
 var clearEl = document.getElementById('clear');
+var titleEl = document.getElementById('title');
+function snapTitle() { titleEl.scrollLeft = titleEl.scrollWidth; }
+titleEl.addEventListener('wheel', function (e) {
+  if (e.deltaY) { e.preventDefault(); titleEl.scrollLeft += e.deltaY; }
+}, { passive: false });
+window.addEventListener('resize', snapTitle);
 function copyName() {
   if (!nameEl.textContent) return;
   var text = nameEl.textContent;
@@ -8978,6 +8986,7 @@ function showEmptyState() {
   nameEl.textContent = '--.FIT';
   timeEl.textContent = '--/--/-- --:--';
   renderEmpty();
+  snapTitle();
 }
 
 function loadFile(file) {
@@ -9015,6 +9024,7 @@ function parseBuffer(name, ab) {
     document.body.classList.remove('empty');
     emptyStateEl.style.display = 'none';
     nameEl.textContent = name;
+    snapTitle();
     currentBounds = null;
     zoomLevel = 1;
     chartEl.style.width = '';
@@ -9167,6 +9177,7 @@ if (window.ResizeObserver) {
 
 showEmptyState();
 restoreLast();
+snapTitle();
 
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function fmtDateTime(d) {

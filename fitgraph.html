@@ -45,7 +45,7 @@ body.is-dragover #chartWrap{outline:2px dashed var(--accent);outline-offset:4px}
 #plotScroll::-webkit-scrollbar{display:none}
 #plotScroll svg{cursor:grab}
 #plotScroll svg.grabbing{cursor:grabbing}
-#plotScroll svg{display:block;height:100%;width:100%}
+#plotScroll svg{display:block;height:100%;width:100%;touch-action:none}
 .label{font-size:10px;fill:var(--hint);font-family:ui-monospace,monospace}
 .label.kph{fill:var(--fg)}
 .label.cad{fill:var(--yellow)}
@@ -8786,6 +8786,14 @@ function buildPauses(events, records) {
 }
 
 var zoomLevel = 1, zoomMin = 1, zoomMax = 10;
+function zoomTo(next, frac, offsetX) {
+  zoomLevel = next;
+  chartEl.style.width = (zoomLevel * 100) + '%';
+  draw(currentRecords);
+  var scroller = document.getElementById('plotScroll');
+  var max = scroller.scrollWidth - scroller.clientWidth;
+  scroller.scrollLeft = Math.max(0, Math.min(max, frac * scroller.scrollWidth - offsetX));
+}
 chartEl.addEventListener('wheel', function (e) {
   if (!currentRecords || currentRecords.length < 1) return;
   e.preventDefault();
@@ -8796,14 +8804,22 @@ chartEl.addEventListener('wheel', function (e) {
   var offsetX = e.clientX - sRect.left;
   var next = e.deltaY < 0 ? Math.min(zoomMax, zoomLevel * 1.25) : Math.max(zoomMin, zoomLevel / 1.25);
   if (next === zoomLevel) return;
-  zoomLevel = next;
-  chartEl.style.width = (zoomLevel * 100) + '%';
-  draw(currentRecords);
-  var max = scroller.scrollWidth - scroller.clientWidth;
-  scroller.scrollLeft = Math.max(0, Math.min(max, frac * scroller.scrollWidth - offsetX));
+  zoomTo(next, frac, offsetX);
 }, { passive: false });
 var dragging = false, dragX = 0, dragScroll = 0;
+var pinchPoints = new Map();
+var pinchStartDist = 0, pinchStartZoom = 1;
 chartEl.addEventListener('pointerdown', function (e) {
+  if (e.pointerType === 'touch') {
+    pinchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinchPoints.size >= 2) {
+      dragging = false;
+      chartEl.classList.remove('grabbing');
+      pinchStartDist = 0;
+      pinchStartZoom = zoomLevel;
+      return;
+    }
+  }
   if (e.button !== 0 && e.button != null) return;
   dragging = true;
   dragX = e.clientX;
@@ -8813,13 +8829,41 @@ chartEl.addEventListener('pointerdown', function (e) {
   chartEl.classList.add('grabbing');
 });
 chartEl.addEventListener('pointermove', function (e) {
+  if (pinchPoints.has(e.pointerId)) {
+    pinchPoints.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinchPoints.size === 2 && currentRecords) {
+      var pts = Array.from(pinchPoints.values());
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchStartDist <= 0) { pinchStartDist = d; return; }
+      var scroller = document.getElementById('plotScroll');
+      var sRect = scroller.getBoundingClientRect();
+      var midX = (pts[0].x + pts[1].x) / 2;
+      var offsetX = midX - sRect.left;
+      var frac = (midX - sRect.left + scroller.scrollLeft) / scroller.scrollWidth;
+      var next = Math.min(zoomMax, Math.max(zoomMin, pinchStartZoom * d / pinchStartDist));
+      if (next === zoomLevel) return;
+      zoomTo(next, frac, offsetX);
+      return;
+    }
+  }
   if (!dragging) return;
   var scroller = document.getElementById('plotScroll');
   var max = scroller.scrollWidth - scroller.clientWidth;
   scroller.scrollLeft = Math.max(0, Math.min(max, dragScroll - (e.clientX - dragX)));
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) {
-  chartEl.addEventListener(ev, function () {
+  chartEl.addEventListener(ev, function (e) {
+    pinchPoints.delete(e.pointerId);
+    pinchStartDist = 0;
+    if (pinchPoints.size === 1 && currentRecords) {
+      var p = Array.from(pinchPoints.values())[0];
+      dragging = true;
+      dragX = p.x;
+      var scroller = document.getElementById('plotScroll');
+      dragScroll = scroller.scrollLeft;
+      chartEl.classList.add('grabbing');
+      return;
+    }
     dragging = false;
     chartEl.classList.remove('grabbing');
   });

@@ -569,6 +569,9 @@ fzEl.addEventListener('input', function () { document.body.style.setProperty('--
 </script>
 <script>
 document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+var resetScroll = function () { document.body.scrollTop = 0; document.documentElement.scrollTop = 0; };
+window.addEventListener('orientationchange', resetScroll);
+window.addEventListener('resize', resetScroll);
 document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 </script>
 </body>

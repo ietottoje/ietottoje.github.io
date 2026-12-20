@@ -10,7 +10,7 @@
 --bg:#1E1F21;--fg:#C5C8C6;--accent:#969896;--hint:#63666E;--red:#C66;--panel:#17181A;--yellow:#F0C674;--blue:#81A2BE;
 }
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html,body{height:100%;margin:0;overscroll-behavior:none}
+html,body{height:100vh;height:100dvh;margin:0;overscroll-behavior:none}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:var(--fs)/1.5 ui-monospace,monospace;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
 header{display:flex;align-items:center;gap:6px;padding:16px 16px 16px}
 #title{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
@@ -9160,8 +9160,7 @@ function restoreLast() {
   } catch (e) { /* corrupt entry: leave drop screen visible */ }
 }
 
-window.addEventListener('resize', function () { document.body.scrollTop = 0; document.documentElement.scrollTop = 0; if (currentRecords) draw(currentRecords); else renderEmpty(); });
-window.addEventListener('orientationchange', function () { document.body.scrollTop = 0; document.documentElement.scrollTop = 0; });
+window.addEventListener('resize', function () { if (currentRecords) draw(currentRecords); else renderEmpty(); });
 if (window.ResizeObserver) {
   new ResizeObserver(function () { if (currentRecords) draw(currentRecords); else renderEmpty(); }).observe(document.getElementById('plotScroll'));
 }

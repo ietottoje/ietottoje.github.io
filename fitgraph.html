@@ -33,12 +33,7 @@ body.is-dragover #chartWrap{outline:2px dashed var(--accent);outline-offset:4px}
 #panel{display:flex;flex:1;min-height:0;flex-direction:column;padding:0 16px 16px}
 .legend{display:flex;align-items:center;gap:6px;font-size:0.8em;color:var(--accent);padding-bottom:12px}
 .legend .item{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
-.legend .item:hover{color:var(--fg)}
 .legend .item.hidden{opacity:.35}
-.sretch{background:transparent;border:0;color:var(--hint);font:inherit;font-size:0.8em;cursor:pointer;padding:0}
-.sretch:hover{color:var(--fg)}
-#leftNums,#rightNums{color:var(--fg)}
-.sretch.hidden{opacity:.35}
 #fzRow{display:flex;align-items:center;gap:4px;margin-left:auto;color:var(--hint)}
 #fzRow .az{font-family:inherit;cursor:default;user-select:none;line-height:24px}
 #fzRow .az-sm{font-size:10px}
@@ -48,7 +43,6 @@ body.is-dragover #chartWrap{outline:2px dashed var(--accent);outline-offset:4px}
 #fz::-webkit-slider-thumb{-webkit-appearance:none;height:18px;width:18px;background:linear-gradient(var(--fg),var(--fg)) center/1.5px 100% no-repeat;margin-top:-8.25px;box-shadow:none}
 #fz::-moz-range-track{width:100%;height:1.5px;background:var(--hint);border:none}
 #fz::-moz-range-thumb{height:18px;width:18px;background:linear-gradient(var(--fg),var(--fg)) center/1.5px 100% no-repeat;border:none}
-.sretch.active{color:var(--fg)}
 #chartWrap{flex:1;min-height:0;display:flex;min-width:0;overflow:hidden}
 #chartLeft,#chartRight{flex:0 0 auto;height:100%}
 #chartLeft{width:104px}
@@ -8706,10 +8700,10 @@ exports.write = function (buffer, value, offset, isLE, mLen, nBytes) {
     <button id="lg-bpm" class="item item-bpm" type="button" style="color:var(--red)">bpm</button>
     <button id="lg-rpm" class="item item-rpm" type="button" style="color:var(--yellow)">rpm</button>
     <button id="lg-w" class="item item-w" type="button" style="color:var(--blue)">w</button>
-    <button id="tToggle" class="sretch" type="button" aria-pressed="false" aria-label="timeline: activity time">t</button>
-    <button id="sretch" class="sretch" type="button" aria-label="sretch bounds to file data" aria-pressed="false">sretch</button>
-    <button id="leftNums" class="sretch" type="button" aria-label="toggle left numbers" aria-pressed="true">&lt;</button>
-    <button id="rightNums" class="sretch" type="button" aria-label="toggle right numbers" aria-pressed="false">&gt;</button>
+    <button id="tToggle" class="item hidden" type="button" aria-label="timeline: activity/normal time">t</button>
+    <button id="sretch" class="item hidden" type="button" aria-label="sretch bounds to file data">sretch</button>
+    <button id="leftNums" class="item" type="button" aria-label="toggle left numbers">&lt;</button>
+    <button id="rightNums" class="item hidden" type="button" aria-label="toggle right numbers">&gt;</button>
   </div>
   <div id="chartWrap">
     <svg id="chartLeft" viewBox="0 0 104 420" aria-hidden="true"></svg>
@@ -8895,17 +8889,12 @@ var sretchBtn = document.getElementById('sretch');
 var tToggle = document.getElementById('tToggle');
 var normalTime = false;
 function updateTimeButton() {
-  tToggle.classList.toggle('active', normalTime);
-  tToggle.setAttribute('aria-pressed', String(normalTime));
-  tToggle.setAttribute('aria-label', normalTime ? 'timeline: normal time' : 'timeline: activity time');
+  tToggle.classList.toggle('hidden', !normalTime);
 }
 
 function fmtClock(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
 function updateSretchButton() {
-  var active = !!currentBounds;
-  sretchBtn.classList.toggle('active', active);
-  sretchBtn.setAttribute('aria-pressed', String(active));
-  sretchBtn.setAttribute('aria-label', active ? 'reset bounds to default' : 'sretch bounds to file data');
+  sretchBtn.classList.toggle('hidden', !currentBounds);
 }
 var dragDepth = 0;
 function isFileDrag(e) {
@@ -8950,8 +8939,6 @@ function applySideNums() {
   chartRightEl.style.display = showRight ? '' : 'none';
   leftNumsBtn.classList.toggle('hidden', !showLeft);
   rightNumsBtn.classList.toggle('hidden', !showRight);
-  leftNumsBtn.setAttribute('aria-pressed', String(showLeft));
-  rightNumsBtn.setAttribute('aria-pressed', String(showRight));
 }
 var leftNumsBtn = document.getElementById('leftNums');
 var rightNumsBtn = document.getElementById('rightNums');
@@ -9050,11 +9037,13 @@ function parseBuffer(name, ab) {
       }
       if (typeof prefs.left === 'boolean') showLeft = prefs.left;
       if (typeof prefs.right === 'boolean') showRight = prefs.right;
+      if (typeof prefs.t === 'boolean') normalTime = prefs.t;
       if (prefs.stretched) {
         // ponytail: bounds recomputed from current data on each load, so a file changed under the same prefs still stretches
         currentBounds = boundsFromData(records);
       }
     }
+    updateTimeButton();
     draw(records);
     storeLast(name, ab);
   });
